@@ -40,7 +40,7 @@ export interface OrderPaymentDetail {
   method: PaymentMethod;
   amount: number;
   transactionRef: string | null;
-  status: 'PENDING' | 'VALIDATED' | 'REJECTED';
+  status: PaymentRecordStatus;
   proofUrl: string | null;
   createdAt: string;
   /** Só presente para ADMIN/OPERATOR. */
@@ -113,6 +113,29 @@ export const PAYMENT_STATUS_LABELS: Record<OrderPaymentStatus, string> = {
   VALIDATED: 'Validado',
   REJECTED: 'Rejeitado',
 };
+
+/** Estado de CADA pagamento (o estado agregado na encomenda é outra coisa: `PaymentStatus`). */
+export type PaymentRecordStatus = 'PENDING' | 'VALIDATED' | 'REJECTED' | 'CANCELLED';
+
+export const PAYMENT_RECORD_LABELS: Record<PaymentRecordStatus, string> = {
+  PENDING: 'Pendente',
+  VALIDATED: 'Validado',
+  REJECTED: 'Rejeitado',
+  CANCELLED: 'Anulado', // a encomenda foi cancelada antes de o pagamento ser validado
+};
+
+export function paymentRecordVariant(status: PaymentRecordStatus): BadgeVariant {
+  switch (status) {
+    case 'VALIDATED':
+      return 'green';
+    case 'REJECTED':
+      return 'red';
+    case 'CANCELLED':
+      return 'gray';
+    case 'PENDING':
+      return 'yellow';
+  }
+}
 
 /**
  * Eventos que o histórico da encomenda grava além dos estados da própria encomenda

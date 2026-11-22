@@ -12,7 +12,7 @@
       </p>
     </div>
     <div class="flex gap-2">
-      <app-status-badge [label]="paymentStatusLabel[o.paymentStatus]" [variant]="paymentStatusVariant(o.paymentStatus)"></app-status-badge>
+      <app-status-badge *ngIf="o.orderStatus !== 'CANCELLED' || o.paymentStatus === 'VALIDATED'" [label]="paymentStatusLabel[o.paymentStatus]" [variant]="paymentStatusVariant(o.paymentStatus)"></app-status-badge>
       <app-status-badge [label]="orderStatusLabel[o.orderStatus]" [variant]="orderStatusVariant(o.orderStatus)"></app-status-badge>
     </div>
   </div>
@@ -34,7 +34,7 @@
         {{ o.deliveryAddress.city }}<span *ngIf="o.deliveryAddress.municipality">, {{ o.deliveryAddress.municipality }}</span>
       </p>
       <p class="text-sm text-gray-500 mt-2" *ngIf="o.requestedDeliveryDate">
-        {{ o.requestedDeliveryDate }}<span *ngIf="o.deliveryWindow"> · {{ o.deliveryWindow }}</span>
+        {{ o.requestedDeliveryDate | date: 'dd/MM/yyyy' }}<span *ngIf="o.deliveryWindow"> · {{ o.deliveryWindow }}</span>
       </p>
     </div>
   </div>
@@ -70,8 +70,8 @@
           <button *ngIf="p.proofUrl" type="button" (click)="files.open(p.proofUrl)" class="block text-xs text-brand-600 hover:underline">Ver comprovativo</button>
         </div>
         <app-status-badge
-          [label]="p.status === 'VALIDATED' ? 'Validado' : p.status === 'REJECTED' ? 'Rejeitado' : 'Pendente'"
-          [variant]="p.status === 'VALIDATED' ? 'green' : p.status === 'REJECTED' ? 'red' : 'yellow'"
+          [label]="paymentRecordLabels[p.status]"
+          [variant]="paymentRecordVariant(p.status)"
         ></app-status-badge>
       </div>
 

@@ -13,6 +13,8 @@ import {
   orderStatusVariant,
   PAYMENT_STATUS_LABELS,
   paymentStatusVariant,
+  PAYMENT_RECORD_LABELS,
+  paymentRecordVariant,
 } from '../../../../core/models/order.model';
 import { User } from '../../../../core/models/user.model';
 import { SupplierProduct } from '../../../../core/models/supplier-product.model';
@@ -41,6 +43,8 @@ export class OrderDetailComponent implements OnInit {
   readonly paymentStatusLabel = PAYMENT_STATUS_LABELS;
   readonly orderStatusVariant = orderStatusVariant;
   readonly paymentStatusVariant = paymentStatusVariant;
+  readonly paymentRecordLabels = PAYMENT_RECORD_LABELS;
+  readonly paymentRecordVariant = paymentRecordVariant;
   readonly poStatusLabel = poStatusLabel;
   readonly poStatusVariant = poStatusVariant;
   readonly shipmentStatusLabel = shipmentStatusLabel;

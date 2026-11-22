@@ -28,7 +28,8 @@
         <td class="py-3 px-4 text-gray-700 font-medium">{{ o.orderNumber }}</td>
         <td class="py-3 px-4 text-gray-600">{{ o.requestedDeliveryDate || '—' }}</td>
         <td class="py-3 px-4">
-          <app-status-badge [label]="paymentStatusLabel[o.paymentStatus]" [variant]="paymentStatusVariant(o.paymentStatus)"></app-status-badge>
+          <app-status-badge *ngIf="o.orderStatus !== 'CANCELLED' || o.paymentStatus === 'VALIDATED'; else noPayment" [label]="paymentStatusLabel[o.paymentStatus]" [variant]="paymentStatusVariant(o.paymentStatus)"></app-status-badge>
+          <ng-template #noPayment><span class="text-gray-400">—</span></ng-template>
         </td>
         <td class="py-3 px-4">
           <app-status-badge [label]="orderStatusLabel[o.orderStatus]" [variant]="orderStatusVariant(o.orderStatus)"></app-status-badge>

@@ -14,7 +14,7 @@ export type SubmitPaymentDto = z.infer<typeof submitPaymentSchema>;
 export const listPaymentsQuerySchema = z
   .object({
     ...paginationShape,
-    status: z.enum(['PENDING', 'VALIDATED', 'REJECTED']).optional(),
+    status: z.enum(['PENDING', 'VALIDATED', 'REJECTED', 'CANCELLED']).optional(),
     orderId: z.coerce.number().int().positive().optional(),
   })
   .strict();

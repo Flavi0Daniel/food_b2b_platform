@@ -8,7 +8,8 @@ export interface PaymentRow {
   amount: number;
   proof_url: string | null;
   transaction_ref: string | null;
-  status: 'PENDING' | 'VALIDATED' | 'REJECTED';
+  /** CANCELLED = anulado: a encomenda foi cancelada antes de o pagamento ser validado. */
+  status: 'PENDING' | 'VALIDATED' | 'REJECTED' | 'CANCELLED';
   validated_by: number | null;
   validated_at: string | null;
   created_at: string;
@@ -46,10 +47,20 @@ export const paymentsRepository = {
   findByIdForUpdate: (db: Db, id: number) =>
     queryOne<PaymentRow>('SELECT * FROM payments WHERE id = ? FOR UPDATE', [id], db),
 
-  /** Uma referência de transação só pode servir para um pagamento não rejeitado (anti-reutilização). */
+  /** Pagamentos ainda por validar de uma encomenda (normalmente 0 ou 1). */
+  findPendingByOrder: (db: Db, orderId: number) =>
+    query<PaymentRow>("SELECT * FROM payments WHERE order_id = ? AND status = 'PENDING' ORDER BY id DESC", [orderId], db),
+
+  /** A encomenda foi cancelada: o que estava por validar fica anulado (já não se valida nem se rejeita). */
+  async cancelPendingForOrder(db: Db, orderId: number): Promise<void> {
+    await exec("UPDATE payments SET status = 'CANCELLED' WHERE order_id = ? AND status = 'PENDING'", [orderId], db);
+  },
+
+  /** Uma referência de transação só pode servir para um pagamento em curso ou validado (anti-reutilização).
+   *  Rejeitado ou anulado nunca foi aceite, por isso a referência volta a poder ser usada. */
   findActiveByReference: (db: Db, reference: string) =>
     queryOne<{ id: number }>(
-      "SELECT id FROM payments WHERE transaction_ref = ? AND status <> 'REJECTED' LIMIT 1",
+      "SELECT id FROM payments WHERE transaction_ref = ? AND status NOT IN ('REJECTED', 'CANCELLED') LIMIT 1",
       [reference],
       db,
     ),
@@ -80,6 +91,8 @@ export const paymentsRepository = {
     if (filters.status) {
       conditions.push('p.status = ?');
       params.push(filters.status);
+      // Só se valida/rejeita enquanto a encomenda aguarda aprovação: a fila nunca mostra itens impossíveis de tratar.
+      if (filters.status === 'PENDING') conditions.push("o.order_status = 'AWAITING_APPROVAL'");
     }
     if (filters.orderId) {
       conditions.push('p.order_id = ?');
@@ -96,7 +109,7 @@ export const paymentsRepository = {
        ${where} ORDER BY p.id DESC LIMIT ? OFFSET ?`,
       [...params, limit, offset],
     );
-    const count = await queryOne<{ total: number }>(`SELECT COUNT(*) AS total FROM payments p ${where}`, params);
+    const count = await queryOne<{ total: number }>(`SELECT COUNT(*) AS total FROM payments p JOIN orders o ON o.id = p.order_id ${where}`, params);
     return { rows, total: count?.total ?? 0 };
   },
 };

@@ -20,7 +20,7 @@
         </p>
         <p class="text-sm text-gray-600 mt-1">{{ s.pickup.city }} → {{ s.dropoff.city }}</p>
         <p class="text-xs text-gray-400 mt-1" *ngIf="s.deliveryDate">
-          Entrega: {{ s.deliveryDate }}<span *ngIf="s.deliveryWindow"> · {{ s.deliveryWindow }}</span>
+          Entrega: {{ s.deliveryDate | date: 'dd/MM/yyyy' }}<span *ngIf="s.deliveryWindow"> · {{ s.deliveryWindow }}</span>
         </p>
       </div>
       <div class="text-right shrink-0 space-y-2">

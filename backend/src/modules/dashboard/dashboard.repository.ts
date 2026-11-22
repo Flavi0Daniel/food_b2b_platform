@@ -84,7 +84,8 @@ export const dashboardRepository = {
   async pendingCounts(): Promise<PendingCountsRow> {
     const rows = await query<PendingCountsRow>(
       `SELECT
-         (SELECT COUNT(*) FROM payments WHERE status = 'PENDING') AS pending_payments,
+         (SELECT COUNT(*) FROM payments p JOIN orders o ON o.id = p.order_id
+          WHERE p.status = 'PENDING' AND o.order_status = 'AWAITING_APPROVAL') AS pending_payments,
          (SELECT COUNT(*) FROM orders WHERE order_status = 'AWAITING_APPROVAL') AS awaiting_approval,
          (SELECT COUNT(*) FROM shipments WHERE shipment_status IN ('PENDING_ASSIGNMENT', 'TO_PICKUP')) AS pending_pickup`,
     );

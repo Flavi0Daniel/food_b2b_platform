@@ -6,8 +6,10 @@ import { fromCents, lineTotalCents } from '../../common/utils/money';
 import { buildMeta, offsetOf, PageMeta } from '../../common/utils/pagination';
 import { pool, withTransaction } from '../../config/database';
 import { notificationsRepository } from '../notifications/notifications.repository';
+import { paymentsRepository } from '../payments/payments.repository';
 import { purchaseOrdersRepository } from '../purchase-orders/purchase-orders.repository';
 import { shipmentsRepository } from '../shipments/shipments.repository';
+import { buildClientCancelMessage } from './cancel-message';
 import { OrderItemRaw, ordersRepository } from './orders.repository';
 import { ApproveOrderDto, CancelOrderDto, CreateOrderDto, ListOrdersQuery } from './orders.schema';
 
@@ -222,7 +224,12 @@ export const ordersService = {
         throw AppError.conflict('O pagamento já foi validado. Contacte o suporte para cancelar esta encomenda.');
       }
 
+      // Pagamentos ainda por validar: ficam anulados na mesma transação. Sem isto o pagamento ficava preso para
+      // sempre na fila do Admin (não se valida nem se rejeita uma encomenda cancelada).
+      const pendingPayments = await paymentsRepository.findPendingByOrder(conn, id);
+
       await ordersRepository.updateStatuses(conn, id, { orderStatus: 'CANCELLED' });
+      if (pendingPayments.length) await paymentsRepository.cancelPendingForOrder(conn, id);
       await ordersRepository.insertHistory(
         conn,
         id,
@@ -241,7 +248,7 @@ export const ordersService = {
       } else {
         await notificationsRepository.notifyStaff(conn, {
           title: 'Encomenda cancelada pelo cliente',
-          message: `O cliente cancelou a encomenda ${order.order_number}.`,
+          message: buildClientCancelMessage(order.order_number, pendingPayments[0] ?? null),
           type: 'ORDER_CANCELLED',
           orderId: id,
         });

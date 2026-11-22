@@ -9,7 +9,7 @@
       <p class="text-sm text-gray-500">Criada em {{ o.createdAt | date: 'dd/MM/yyyy HH:mm' }}</p>
     </div>
     <div class="flex gap-2">
-      <app-status-badge [label]="paymentStatusLabel[o.paymentStatus]" [variant]="paymentStatusVariant(o.paymentStatus)"></app-status-badge>
+      <app-status-badge *ngIf="o.orderStatus !== 'CANCELLED' || o.paymentStatus === 'VALIDATED'" [label]="paymentStatusLabel[o.paymentStatus]" [variant]="paymentStatusVariant(o.paymentStatus)"></app-status-badge>
       <app-status-badge [label]="orderStatusLabel[o.orderStatus]" [variant]="orderStatusVariant(o.orderStatus)"></app-status-badge>
     </div>
   </div>
@@ -23,7 +23,7 @@
         {{ o.deliveryAddress.city }}<span *ngIf="o.deliveryAddress.municipality">, {{ o.deliveryAddress.municipality }}</span>
       </p>
       <p class="text-sm text-gray-500 mt-2" *ngIf="o.requestedDeliveryDate">
-        Data pretendida: {{ o.requestedDeliveryDate }}<span *ngIf="o.deliveryWindow"> · {{ o.deliveryWindow }}</span>
+        Data pretendida: {{ o.requestedDeliveryDate | date: 'dd/MM/yyyy' }}<span *ngIf="o.deliveryWindow"> · {{ o.deliveryWindow }}</span>
       </p>
       <p class="text-sm text-gray-400 mt-2" *ngIf="o.notes">{{ o.notes }}</p>
     </div>
@@ -56,8 +56,8 @@
         <p class="text-xs text-gray-400" *ngIf="p.transactionRef">Ref: {{ p.transactionRef }}</p>
       </div>
       <app-status-badge
-        [label]="p.status === 'VALIDATED' ? 'Validado' : p.status === 'REJECTED' ? 'Rejeitado' : 'Pendente'"
-        [variant]="p.status === 'VALIDATED' ? 'green' : p.status === 'REJECTED' ? 'red' : 'yellow'"
+        [label]="paymentRecordLabels[p.status]"
+        [variant]="paymentRecordVariant(p.status)"
       ></app-status-badge>
     </div>
 

@@ -33,7 +33,7 @@
       </p>
       <p class="text-xs text-gray-400 mt-1" *ngIf="s.dropoff.referencePoint">{{ s.dropoff.referencePoint }}</p>
       <p class="text-sm text-gray-500 mt-2" *ngIf="s.deliveryDate">
-        {{ s.deliveryDate }}<span *ngIf="s.deliveryWindow"> · {{ s.deliveryWindow }}</span>
+        {{ s.deliveryDate | date: 'dd/MM/yyyy' }}<span *ngIf="s.deliveryWindow"> · {{ s.deliveryWindow }}</span>
       </p>
     </div>
   </div>
