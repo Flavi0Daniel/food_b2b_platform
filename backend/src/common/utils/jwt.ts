@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import jwt, { SignOptions } from 'jsonwebtoken';
 import { env } from '../../config/env';
 import { JwtUserPayload } from '../types';
@@ -12,7 +13,9 @@ export function signAccessToken(payload: JwtUserPayload): string {
 
 export function signRefreshToken(payload: JwtUserPayload): string {
   const options = { expiresIn: env.JWT_REFRESH_EXPIRES_IN } as unknown as SignOptions;
-  return jwt.sign(payload, env.JWT_REFRESH_SECRET, options);
+  // `jti` único: sem ele, dois tokens emitidos no mesmo segundo para o mesmo utilizador ficavam IGUAIS e a
+  // rotação (revogar o antigo, emitir um novo) não invalidava nada.
+  return jwt.sign({ ...payload, jti: randomUUID() }, env.JWT_REFRESH_SECRET, options);
 }
 
 export function verifyAccessToken(token: string): JwtUserPayload {

@@ -1,0 +1,44 @@
+<div *ngIf="request" class="fixed inset-0 z-50 flex items-center justify-center sm:p-6" role="dialog" aria-modal="true" [attr.aria-label]="request.title">
+  <!-- Fundo: clicar fora fecha -->
+  <div class="absolute inset-0 bg-black/60" (click)="close()" aria-hidden="true"></div>
+
+  <div class="relative flex flex-col w-full h-full sm:h-auto sm:max-h-[90vh] sm:max-w-4xl bg-white sm:rounded-lg shadow-xl overflow-hidden">
+    <header class="flex items-center justify-between gap-3 px-4 py-3 border-b shrink-0">
+      <h2 class="text-sm font-semibold text-gray-800 truncate">{{ request.title }}</h2>
+      <div class="flex items-center gap-1 shrink-0">
+        <button *ngIf="hasFile" type="button" (click)="openInNewTab()" class="hidden sm:block text-xs font-medium text-brand-600 hover:underline px-2 py-1">
+          Abrir noutro separador
+        </button>
+        <button *ngIf="hasFile" type="button" (click)="download()" class="text-xs font-medium text-brand-600 hover:underline px-2 py-1">
+          Descarregar
+        </button>
+        <button type="button" (click)="close()" aria-label="Fechar" class="p-2 -mr-2 rounded-md text-gray-500 hover:bg-gray-100">
+          <app-icon name="x" class="h-5 w-5"></app-icon>
+        </button>
+      </div>
+    </header>
+
+    <!-- m-auto nos filhos (e não items-center no pai): centra sem cortar o topo quando o conteúdo é mais alto que o ecrã -->
+    <div class="flex-1 min-h-0 overflow-auto bg-gray-50 flex">
+      <p *ngIf="loading" class="m-auto text-sm text-gray-500 py-16">A carregar...</p>
+      <p *ngIf="errorMessage" class="m-auto text-sm text-red-600 px-6 py-16 text-center">{{ errorMessage }}</p>
+
+      <img *ngIf="kind === 'image' && imageUrl" [src]="imageUrl" [alt]="request.title" class="m-auto max-h-[80vh] max-w-full object-contain" />
+
+      <div *ngIf="kind === 'pdf'" class="m-auto w-full">
+        <p *ngIf="pdfBusy" class="text-sm text-gray-500 text-center py-16">A preparar o PDF...</p>
+        <p *ngIf="pdfFailed" class="text-sm text-gray-600 px-6 py-16 text-center">
+          Não foi possível mostrar este PDF aqui. Use "Descarregar".
+        </p>
+        <div #pdfPages class="flex flex-col items-center gap-3 p-3" [attr.aria-label]="'Páginas do PDF'"></div>
+        <p *ngIf="pdfHiddenPages > 0" class="text-xs text-gray-500 text-center pb-4 px-4">
+          Mostram-se as primeiras {{ maxPdfPages }} páginas ({{ pdfHiddenPages }} não mostradas). Use "Descarregar" para ver tudo.
+        </p>
+      </div>
+
+      <p *ngIf="kind === 'other'" class="m-auto text-sm text-gray-600 px-6 py-16 text-center">
+        Este tipo de ficheiro não pode ser mostrado aqui. Use "Descarregar".
+      </p>
+    </div>
+  </div>
+</div>

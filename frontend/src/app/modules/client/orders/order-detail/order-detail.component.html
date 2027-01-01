@@ -54,6 +54,14 @@
       <div>
         <p class="text-gray-700">{{ p.method === 'MULTICAIXA_EXPRESS' ? 'Multicaixa Express' : 'Transferência' }}</p>
         <p class="text-xs text-gray-400" *ngIf="p.transactionRef">Ref: {{ p.transactionRef }}</p>
+        <button
+          *ngIf="p.proofUrl"
+          type="button"
+          (click)="files.open(p.proofUrl, 'Comprovativo de pagamento')"
+          class="text-xs font-medium text-brand-600 hover:underline mt-1"
+        >
+          Ver comprovativo
+        </button>
       </div>
       <app-status-badge
         [label]="paymentRecordLabels[p.status]"

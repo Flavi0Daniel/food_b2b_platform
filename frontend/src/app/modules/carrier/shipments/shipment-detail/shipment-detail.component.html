@@ -108,10 +108,10 @@
     <h3 class="text-sm font-semibold text-gray-700 mb-2">Entrega concluída</h3>
     <p class="text-sm text-gray-600" *ngIf="s.deliveredAt">Entregue em {{ s.deliveredAt | date: 'dd/MM/yyyy HH:mm' }}</p>
     <div class="flex gap-4 mt-2">
-      <button *ngIf="s.podPhotoUrl" type="button" (click)="files.open(s.podPhotoUrl)" class="text-sm text-brand-600 hover:underline">
+      <button *ngIf="s.podPhotoUrl" type="button" (click)="files.open(s.podPhotoUrl, 'Foto da entrega')" class="text-sm text-brand-600 hover:underline">
         Ver foto
       </button>
-      <button *ngIf="s.podSignatureUrl" type="button" (click)="files.open(s.podSignatureUrl)" class="text-sm text-brand-600 hover:underline">
+      <button *ngIf="s.podSignatureUrl" type="button" (click)="files.open(s.podSignatureUrl, 'Assinatura do cliente')" class="text-sm text-brand-600 hover:underline">
         Ver assinatura
       </button>
     </div>

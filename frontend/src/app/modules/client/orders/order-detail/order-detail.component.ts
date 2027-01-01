@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 import { OrdersService } from '../../../../core/services/orders.service';
 import { PaymentsService } from '../../../../core/services/payments.service';
+import { FilesService } from '../../../../core/services/files.service';
 import {
   ORDER_STATUS_LABELS,
   OrderDetail,
@@ -45,6 +46,7 @@ export class OrderDetailComponent implements OnInit {
     private readonly ordersService: OrdersService,
     private readonly paymentsService: PaymentsService,
     private readonly fb: FormBuilder,
+    readonly files: FilesService,
   ) {
     this.paymentForm = this.fb.group({
       method: ['MULTICAIXA_EXPRESS', [Validators.required]],

@@ -20,7 +20,7 @@
           {{ p.method === 'MULTICAIXA_EXPRESS' ? 'Multicaixa Express' : 'Transferência' }} — {{ p.amount | number: '1.0-2' }} Kz
         </p>
         <p class="text-xs text-gray-400" *ngIf="p.transactionRef">Ref: {{ p.transactionRef }}</p>
-        <button *ngIf="p.proofUrl" type="button" (click)="files.open(p.proofUrl)" class="block text-xs text-brand-600 hover:underline">Ver comprovativo</button>
+        <button *ngIf="p.proofUrl" type="button" (click)="files.open(p.proofUrl, 'Comprovativo de pagamento')" class="block text-xs text-brand-600 hover:underline">Ver comprovativo</button>
       </div>
       <p class="text-xs text-gray-400">{{ p.createdAt | date: 'dd/MM/yyyy HH:mm' }}</p>
     </div>
